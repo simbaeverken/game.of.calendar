@@ -1,0 +1,1127 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<title>Английский календарь Еркена — v3</title>
+<link rel="icon" href="data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='64' height='64'><rect width='64' height='64' rx='12' fill='%23ffe66d'/><text x='32' y='42' text-anchor='middle' font-size='36' font-family='Arial'>📅</text></svg>">
+<style>
+*{box-sizing:border-box}
+:root{
+  --bg:#fefefe; --text:#111; --brand:#ffbf00; --brand2:#00d1ff; --ok:#2ecc71; --danger:#ff4d4f;
+  --panel: rgba(255,255,255,0.78);
+}
+html,body{height:100%}
+body{
+  margin:0; font-family: system-ui, -apple-system, Segoe UI, Roboto, Arial;
+  color:var(--text);
+  background:
+    radial-gradient(1200px 600px at -10% -20%, #fff8cc, transparent 50%),
+    radial-gradient(900px 900px at 110% 10%, #ccf7ff, transparent 40%),
+    linear-gradient(135deg,#fffef8,#eafeff);
+  background-attachment: fixed;
+}
+.header{
+  position:sticky; top:0; z-index:5;
+  backdrop-filter:saturate(120%) blur(10px);
+  background: linear-gradient(90deg, rgba(255,255,255,0.98), rgba(255,255,255,0.75));
+  border-bottom:2px solid rgba(0,0,0,0.06);
+  display:flex; gap:12px; align-items:center; padding:10px 16px;
+}
+.brand{font-weight:800; letter-spacing:0.3px; font-size:18px}
+.nav{display:flex; gap:8px; margin-left:auto}
+button{
+  border:none; padding:10px 14px; border-radius:12px; cursor:pointer; font-weight:600;
+  background: linear-gradient(135deg,var(--brand),var(--brand2));
+  color:#111; box-shadow:0 6px 18px rgba(0,0,0,0.12);
+}
+button.secondary{background:linear-gradient(135deg,#fff,#eaffff); border:1px solid rgba(0,0,0,0.1)}
+button:disabled{opacity:0.6; cursor:not-allowed}
+.main{max-width:1100px; margin:20px auto; padding:0 16px}
+.card{background:var(--panel); border-radius:16px; padding:16px; box-shadow:0 10px 30px rgba(0,0,0,0.1)}
+.grid{display:grid; gap:16px}
+.grid.cols-2{grid-template-columns:repeat(auto-fit,minmax(280px,1fr))}
+.hero{display:grid; grid-template-columns: 1.2fr 1fr; gap:16px}
+.hero .visual{min-height:260px; border-radius:16px; background:
+  radial-gradient(circle at 20% 30%, rgba(255,255,255,0.7), transparent 50%),
+  radial-gradient(circle at 80% 70%, rgba(255,255,255,0.7), transparent 50%),
+  linear-gradient(135deg,#ffe66d,#6ef3ff);
+  display:flex; align-items:center; justify-content:center; font-size:64px}
+.kpi{display:flex; gap:12px; flex-wrap:wrap}
+.badge{padding:8px 12px; border-radius:999px; background:#fff; border:1px solid rgba(0,0,0,0.08)}
+.progress{height:10px; background:rgba(0,0,0,0.08); border-radius:999px; overflow:hidden}
+.progress > i{display:block; height:100%; width:0; background:linear-gradient(90deg,var(--brand),var(--brand2))}
+.qarea .choices{display:grid; gap:10px; margin-top:12px}
+.choice{
+  border:2px solid rgba(0,0,0,0.08); border-radius:12px; padding:10px 12px; background:#fff; cursor:pointer; font-weight:600; text-align:left
+}
+.choice.correct{border-color:var(--ok); box-shadow:0 0 0 4px rgba(46,204,113,0.2)}
+.choice.wrong{border-color:var(--danger); box-shadow:0 0 0 4px rgba(255,77,79,0.2)}
+.lang-select{display:flex; gap:8px; align-items:center}
+.lang-select select{padding:8px 12px; border-radius:10px; border:1px solid rgba(0,0,0,0.1); background:#fff}
+.book{display:grid; gap:16px; grid-template-columns:repeat(auto-fit,minmax(180px,1fr))}
+.book .item{position:relative; border-radius:16px; overflow:hidden; background:#fff; border:1px solid rgba(0,0,0,0.08); min-height:140px; display:flex; align-items:center; justify-content:center; font-size:44px}
+.book .item .tag{position:absolute; top:8px; left:8px; background:#fff; border-radius:10px; padding:6px 10px; font-weight:700}
+.chat{display:grid; gap:12px}
+.chat .log{background:#fff; border-radius:12px; padding:12px; height:260px; overflow:auto; border:1px solid rgba(0,0,0,0.08)}
+.chat .msg{margin:6px 0; padding:8px 10px; border-radius:12px; display:inline-block}
+.chat .msg.user{background:#e9f9ff}
+.chat .msg.bot{background:#fdf1c7}
+.footer{margin:40px 0; text-align:center; opacity:0.7; font-size:13px}
+.small{font-size:12px; opacity:0.85}
+@media (max-width:840px){ .hero{grid-template-columns:1fr} }
+</style>
+</head>
+<body>
+<header class="header">
+  <div class="brand" id="brand">Английский календарь Еркена</div>
+  <nav class="nav">
+    <button id="navGame"></button>
+    <button id="navInfo" class="secondary"></button>
+    <button id="navBook" class="secondary"></button>
+    <button id="navChat" class="secondary"></button>
+  </nav>
+  <div class="lang-select">
+    <label for="langSel" id="langLabel">Язык</label>
+    <select id="langSel">
+      <option value="ru">Рус</option>
+      <option value="kk">Қаз</option>
+      <option value="en">Eng</option>
+    </select>
+  </div>
+</header>
+
+<main class="main">
+  <section id="viewHome" class="grid hero">
+    <div class="card">
+      <h1 id="title">Английский календарь Еркена</h1>
+      <p id="goalsText">...</p>
+      <div class="kpi">
+        <div class="badge" id="badgeScore">0</div>
+        <div class="badge" id="badgeLevel">1</div>
+        <div class="badge" id="badgeLives">3</div>
+      </div>
+      <div style="margin-top:12px; display:flex; gap:8px; flex-wrap:wrap">
+        <button id="btnStart"></button>
+        <button id="btnContinue" class="secondary"></button>
+      </div>
+    </div>
+    <div class="visual">📅</div>
+  </section>
+
+  <section id="viewGame" style="display:none">
+    <div class="card">
+      <div style="display:flex; gap:10px; align-items:center; flex-wrap:wrap">
+        <div class="badge" id="hudLevel"></div>
+        <div class="badge" id="hudLives"></div>
+        <div class="badge" id="hudTimer"></div>
+        <div class="badge" id="hudScore"></div>
+      </div>
+      <div class="progress" style="margin:12px 0 4px 0"><i id="bar"></i></div>
+      <div class="qarea">
+        <h3 id="qTitle"></h3>
+        <div class="choices" id="choices"></div>
+      </div>
+      <div style="margin-top:12px; display:flex; gap:8px; flex-wrap:wrap">
+        <button id="btnNext"></button>
+        <button id="btnRetry" class="secondary"></button>
+      </div>
+    </div>
+  </section>
+
+  <section id="viewInfo" style="display:none">
+    <div class="grid cols-2 info">
+      <article class="card">
+        <h2 id="goalsTitle"></h2>
+        <p id="goalsText2"></p>
+      </article>
+      <article class="card">
+        <h2 id="originDaysTitle"></h2>
+        <p id="originDaysText"></p>
+      </article>
+      <article class="card">
+        <h2 id="originMonthsTitle"></h2>
+        <p id="originMonthsText"></p>
+      </article>
+      <article class="card">
+        <h2 id="factsTitle"></h2>
+        <p id="factsText"></p>
+      </article>
+      <article class="card">
+        <h2 id="authorTitle"></h2>
+        <p id="authorText"></p>
+      </article>
+    </div>
+  </section>
+
+  <section id="viewBook" style="display:none">
+    <div class="card">
+      <h2 id="bookHint"></h2>
+      <div id="bookGrid" class="book" style="margin-top:12px"></div>
+    </div>
+  </section>
+
+  <section id="viewChat" style="display:none">
+    <div class="card chat">
+      <div id="chatLog" class="log"></div>
+      <div style="display:flex; gap:8px">
+        <input id="chatInput" placeholder="..." style="flex:1; padding:10px 12px; border-radius:12px; border:1px solid rgba(0,0,0,0.1)"/>
+        <button id="chatSend"></button>
+      </div>
+      <div class="small">Чат-бот отвечает по ключевым словам.</div>
+    </div>
+  </section>
+
+  <div class="footer small">© 2025 Еркен. v3 — учебный проект.</div>
+</main>
+
+<script>
+// ================== DATA (embedded, no fetch) ==================
+const I18N = {
+  ru: {
+    title: "Английский календарь Еркена",
+    menu_game: "Игра",
+    menu_info: "Информация",
+    menu_book: "Коллекционная книга",
+    menu_chat: "Чат-бот",
+    start: "Старт",
+    continue: "Продолжить",
+    level: "Уровень",
+    lives: "Жизни",
+    timer: "Таймер",
+    score: "Счёт",
+    question: "Вопрос",
+    correct: "Верно!",
+    wrong: "Неверно!",
+    time_up: "Время вышло!",
+    next: "Далее",
+    retry: "Ещё раз",
+    you_win_level: "Уровень пройден!",
+    you_lose: "Игра окончена",
+    select_lang: "Язык",
+    goals_title: "Цели проекта",
+    goals_text: "Эта игра помогает детям и взрослым понять английские названия дней недели и месяцев, их происхождение, мифологию и историю. Уровни с таймером и жизнями.",
+    origin_days_title: "Происхождение дней недели",
+    origin_days_text: `<ul>
+<li>Monday — день Луны (от Moon).</li>
+<li>Tuesday — день бога Тюра (Tiw/Tyr).</li>
+<li>Wednesday — день Одина (Woden).</li>
+<li>Thursday — день Тора (Thor).</li>
+<li>Friday — день Фригг (Frigg/Freya).</li>
+<li>Saturday — день Сатурна (Saturn).</li>
+<li>Sunday — день Солнца (Sun).</li>
+</ul>`,
+    origin_months_title: "Происхождение месяцев",
+    origin_months_text: `<ul>
+<li>January — от Януса (Janus), бога начала и переходов.</li>
+<li>February — от «Februa», праздника очищения.</li>
+<li>March — от Марса (Mars), бога войны.</li>
+<li>April — вероятно от «aperire» — «открывать» (распускаться).</li>
+<li>May — от богини Майи (Maia).</li>
+<li>June — от Юноны (Juno), богини брака.</li>
+<li>July — в честь Юлия Цезаря.</li>
+<li>August — в честь императора Августа.</li>
+<li>September — от «septem» — семь (раньше 7‑й месяц).</li>
+<li>October — от «octo» — восемь.</li>
+<li>November — от «novem» — девять.</li>
+<li>December — от «decem» — десять.</li>
+</ul>`,
+    facts_title: "Интересные факты",
+    facts_text: "ISO-неделя начинается с понедельника. В США часто — с воскресенья. Високосный год добавляет 29 февраля каждые 4 года, кроме столетий, не кратных 400.",
+    author_title: "Об авторе",
+    author_text: "Игру сделал Еркен, ученик 7 класса Тимирязевской школы.",
+    book_hint: "Проходи уровни, чтобы открыть карточки о месяцах и днях недели!",
+    chat_placeholder: "Спроси про дни, месяцы, уровни...",
+    send: "Отправить",
+    unlocked: "Открыто",
+    locked: "Закрыто"
+  },
+  kk: {
+    title: "Еркеннің Ағылшын күнтізбесі",
+    menu_game: "Ойын",
+    menu_info: "Ақпарат",
+    menu_book: "Жинақ кітап",
+    menu_chat: "Чат-бот",
+    start: "Бастау",
+    continue: "Жалғастыру",
+    level: "Деңгей",
+    lives: "Өмір",
+    timer: "Таймер",
+    score: "Ұпай",
+    question: "Сұрақ",
+    correct: "Дұрыс!",
+    wrong: "Дұрыс емес!",
+    time_up: "Уақыт бітті!",
+    next: "Келесі",
+    retry: "Қайтадан",
+    you_win_level: "Деңгей өтілді!",
+    you_lose: "Ойын аяқталды",
+    select_lang: "Тіл",
+    goals_title: "Жобаның мақсаттары",
+    goals_text: "Бұл ойын апта күндері мен ай атауларын, олардың шығу тегі мен тарихын үйретеді. Уақыт өлшегіші мен өмірлері бар деңгейлер.",
+    origin_days_title: "Апта күндерінің шығу тегі",
+    origin_days_text: `<ul>
+<li>Monday — Ай күні (Moon).</li>
+<li>Tuesday — Тюр/Тир құдайының күні.</li>
+<li>Wednesday — Один (Woden) күні.</li>
+<li>Thursday — Тор күні.</li>
+<li>Friday — Фригг/Фрейя күні.</li>
+<li>Saturday — Сатурн күні.</li>
+<li>Sunday — Күн күні.</li>
+</ul>`,
+    origin_months_title: "Ай атауларының шығу тегі",
+    origin_months_text: `<ul>
+<li>January — Янус құдайының аты.</li>
+<li>February — «Februa» тазарту мейрамы.</li>
+<li>March — Марс құдайының аты.</li>
+<li>April — «aperire» — «ашу» (гүлдеу) сөзінен.</li>
+<li>May — Майя құдайының аты.</li>
+<li>June — Юнона құдайының аты.</li>
+<li>July — Юлий Цезарь құрметіне.</li>
+<li>August — Император Август құрметіне.</li>
+<li>September — «septem» — жеті (бұрын 7‑ай).</li>
+<li>October — «octo» — сегіз.</li>
+<li>November — «novem» — тоғыз.</li>
+<li>December — «decem» — он.</li>
+</ul>`,
+    facts_title: "Қызықты деректер",
+    facts_text: "ISO аптасы дүйсенбіден басталады. Кібісе жыл әр 4 жыл сайын 29 ақпанды қосады, бірақ 400-ге бөлінбейтін ғасырларда емес.",
+    author_title: "Автор туралы",
+    author_text: "Ойынды Еркен, Тимирязев мектебінің 7-сынып оқушысы жасады.",
+    book_hint: "Деңгейлерді өтіп, айлар мен апта күндері карточкаларын аш!",
+    chat_placeholder: "Күндер, айлар, деңгейлер туралы сұра...",
+    send: "Жіберу",
+    unlocked: "Ашық",
+    locked: "Жабық"
+  },
+  en: {
+    title: "Erken's English Calendar",
+    menu_game: "Game",
+    menu_info: "Info",
+    menu_book: "Collection Book",
+    menu_chat: "Chatbot",
+    start: "Start",
+    continue: "Continue",
+    level: "Level",
+    lives: "Lives",
+    timer: "Timer",
+    score: "Score",
+    question: "Question",
+    correct: "Correct!",
+    wrong: "Wrong!",
+    time_up: "Time is up!",
+    next: "Next",
+    retry: "Retry",
+    you_win_level: "Level completed!",
+    you_lose: "Game over",
+    select_lang: "Language",
+    goals_title: "Project goals",
+    goals_text: "This game teaches the English names of weekdays and months, their origins and history. Levels include timers and lives.",
+    origin_days_title: "Origin of weekdays",
+    origin_days_text: `<ul>
+<li>Monday — Moon's day.</li>
+<li>Tuesday — Tiw/Tyr's day.</li>
+<li>Wednesday — Woden/Odin's day.</li>
+<li>Thursday — Thor's day.</li>
+<li>Friday — Frigg/Freya's day.</li>
+<li>Saturday — Saturn's day.</li>
+<li>Sunday — Sun's day.</li>
+</ul>`,
+    origin_months_title: "Origin of months",
+    origin_months_text: `<ul>
+<li>January — from Janus, god of beginnings.</li>
+<li>February — from Februa, purification festival.</li>
+<li>March — from Mars, god of war.</li>
+<li>April — likely from Latin “aperire” (“to open”).</li>
+<li>May — from goddess Maia.</li>
+<li>June — from goddess Juno.</li>
+<li>July — honors Julius Caesar.</li>
+<li>August — honors emperor Augustus.</li>
+<li>September — from Latin “septem” (seven).</li>
+<li>October — from “octo” (eight).</li>
+<li>November — from “novem” (nine).</li>
+<li>December — from “decem” (ten).</li>
+</ul>`,
+    facts_title: "Fun facts",
+    facts_text: "ISO week starts on Monday. Leap years add Feb 29 every 4 years, except centuries not divisible by 400.",
+    author_title: "About the author",
+    author_text: "Made by Erken, a 7th-grader at Timiryazev school.",
+    book_hint: "Beat levels to unlock month and weekday cards!",
+    chat_placeholder: "Ask about days, months, leap years...",
+    send: "Send",
+    unlocked: "Unlocked",
+    locked: "Locked"
+  }
+};
+
+// 10 levels × 8 Q each
+
+// Localized names
+const WEEK_L10N = {
+  en: ["Monday","Tuesday","Wednesday","Thursday","Friday","Saturday","Sunday"],
+  ru: ["Понедельник","Вторник","Среда","Четверг","Пятница","Суббота","Воскресенье"],
+  kk: ["Дүйсенбі","Сейсенбі","Сәрсенбі","Бейсенбі","Жұма","Сенбі","Жексенбі"]
+};
+const MONTHS_L10N = {
+  en: ["January","February","March","April","May","June","July","August","September","October","November","December"],
+  ru: ["Январь","Февраль","Март","Апрель","Май","Июнь","Июль","Август","Сентябрь","Октябрь","Ноябрь","Декабрь"],
+  kk: ["Қаңтар","Ақпан","Наурыз","Сәуір","Мамыр","Маусым","Шілде","Тамыз","Қыркүйек","Қазан","Қараша","Желтоқсан"]
+};
+function L_WEEK(){ return WEEK_L10N[S.lang] }
+function L_MONTHS(){ return MONTHS_L10N[S.lang] }
+
+// Card catalog: 19 items (12 months + 7 weekdays), localized
+const CARD_LIST = [
+  {id:"m01", type:"month", idx:0, emoji:"❄️"},
+  {id:"m02", type:"month", idx:1, emoji:"🧹"},
+  {id:"m03", type:"month", idx:2, emoji:"🌱"},
+  {id:"m04", type:"month", idx:3, emoji:"🌷"},
+  {id:"m05", type:"month", idx:4, emoji:"🌼"},
+  {id:"m06", type:"month", idx:5, emoji:"☀️"},
+  {id:"m07", type:"month", idx:6, emoji:"🎆"},
+  {id:"m08", type:"month", idx:7, emoji:"🌻"},
+  {id:"m09", type:"month", idx:8, emoji:"🍂"},
+  {id:"m10", type:"month", idx:9, emoji:"🎃"},
+  {id:"m11", type:"month", idx:10, emoji:"🍁"},
+  {id:"m12", type:"month", idx:11, emoji:"🎄"},
+  {id:"w01", type:"day", idx:0, emoji:"🌞"},
+  {id:"w02", type:"day", idx:1, emoji:"💼"},
+  {id:"w03", type:"day", idx:2, emoji:"📚"},
+  {id:"w04", type:"day", idx:3, emoji:"⚡"},
+  {id:"w05", type:"day", idx:4, emoji:"🎉"},
+  {id:"w06", type:"day", idx:5, emoji:"🛌"},
+  {id:"w07", type:"day", idx:6, emoji:"☀️"}
+];
+function cardTitle(card){
+  return card.type==="month" ? L_MONTHS()[card.idx] : L_WEEK()[card.idx];
+}
+function cardDesc(card){
+  const lang=S.lang;
+  const mdesc = {
+    en:["Named after Janus, the two-faced god.","Purification month (Februa).","From Mars, the war god.","From Latin 'to open' (aperire).","From goddess Maia.","From Juno, goddess of marriage.","Honors Julius Caesar.","Honors emperor Augustus.","From Latin 'septem' (seven).","From 'octo' (eight).","From 'novem' (nine).","From 'decem' (ten)."],
+    ru:["Назван в честь Януса, двуликого бога.","Месяц очищения (Februa).","От Марса, бога войны.","От лат. «открывать» (aperire).","В честь богини Майи.","В честь Юноны, богини брака.","В честь Юлия Цезаря.","В честь императора Августа.","От лат. «семь» (septem).","От «восемь» (octo).","От «девять» (novem).","От «десять» (decem)."],
+    kk:["Екі жүзді Янус құдайының аты.","Тазарту айы (Februa).","Соғыс құдайы Марс аты.","Латын «ашу» (aperire) сөзінен.","Майя құдайының аты.","Неке құдайы Юнона аты.","Юлий Цезарь құрметіне.","Император Август құрметіне.","Латынша «жеті» (septem).","«Сегіз» (octo) сөзінен.","«Тоғыз» (novem) сөзінен.","«Он» (decem) сөзінен."]
+  };
+  const ddesc = {
+    en:["Start of ISO week.","Work & focus.","Middle of the week.","Almost there!","Weekend eve.","Rest day.","Sun day."],
+    ru:["Начало ISO‑недели.","Работа и фокус.","Середина недели.","Почти пятница!","Накануне выходных.","День отдыха.","День Солнца."],
+    kk:["ISO аптасының басы.","Жұмыс пен зейін.","Аптаның ортасы.","Жұмаға жақын!","Демалыс алдындағы күн.","Демалыс күні.","Күн күні."]
+  };
+  return card.type==="month" ? mdesc[lang][card.idx] : ddesc[lang][card.idx];
+}
+
+// Small translator for question/choice literals
+const Q_TR = {
+  ru: {
+    // Titles
+    "Weekdays basics":"Основы дней недели",
+    "Months basics":"Основы месяцев",
+    "Seasons (Northern Hemisphere)":"Времена года (Северное полушарие)",
+    "Day name origins":"Происхождение названий дней",
+    "Month name origins I":"Происхождение названий месяцев I",
+    "Month name origins II":"Происхождение названий месяцев II",
+    "Abbreviations":"Сокращения",
+    "Leap years":"Високосные годы",
+    "Date math":"Арифметика дат",
+    "Applied knowledge":"Практика",
+    "Back to Monday":"Снова понедельник",
+    // Common phrases
+    "What is the first day of the ISO week?":"Какой первый день ISO‑недели?",
+    "What day comes after Monday?":"Какой день идёт после понедельника?",
+    "Which two are weekend days?":"Какие два дня являются выходными?",
+    "How many days are in a week?":"Сколько дней в неделе?",
+    "What day comes before Friday?":"Какой день перед пятницей?",
+    "What day is between Tuesday and Thursday?":"Какой день между вторником и четвергом?",
+    "Which day starts with 'W'?":"Какой день начинается на «W»?",
+    "What comes after Sunday?":"Что идёт после воскресенья?",
+    "What is the first month of the year?":"Какой первый месяц года?",
+    "What comes after February?":"Что идёт после февраля?",
+    "Which month has 28 or 29 days?":"В каком месяце 28 или 29 дней?",
+    "How many months are in a year?":"Сколько месяцев в году?",
+    "Which month comes before June?":"Какой месяц перед июнем?",
+    "Which month is the 9th?":"Какой месяц девятый?",
+    "Which months end with 'ber'?":"Какие месяцы оканчиваются на «ber»?",
+    "Which month has 30 days?":"В каком месяце 30 дней?",
+    "Spring months are:":"Весенние месяцы:",
+    "Summer months are:":"Летние месяцы:",
+    "Autumn months are:":"Осенние месяцы:",
+    "Winter months are:":"Зимние месяцы:",
+    "Wednesday is named after:":"Среда названа в честь:",
+    "Thursday is named after:":"Четверг назван в честь:",
+    "Tuesday is named after:":"Вторник назван в честь:",
+    "Friday is named after:":"Пятница названа в честь:",
+    "Saturday is named after:":"Суббота названа в честь:",
+    "Sunday is named after:":"Воскресенье названо в честь:",
+    "Monday is named after:":"Понедельник назван в честь:",
+    "January is named after:":"Январь назван в честь:",
+    "February relates to:":"Февраль связан с:",
+    "March is named after:":"Март назван в честь:",
+    "April likely comes from:":"Апрель, вероятно, от:",
+    "May is named after:":"Май назван в честь:",
+    "June is named after:":"Июнь назван в честь:",
+    "July is named after:":"Июль назван в честь:",
+    "August is named after:":"Август назван в честь:",
+    "October was originally which number (Roman)?":"Октябрь изначально был каким номером (рим.)?",
+    "November was originally which number?":"Ноябрь изначально был каким номером?",
+    "December was originally which number?":"Декабрь изначально был каким номером?",
+    "September was originally which number?":"Сентябрь изначально был каким номером?",
+    "Which is NOT named after a person?":"Какой месяц НЕ назван в честь человека?",
+    "Which pair are emperors?":"Какая пара — императоры?",
+    "Which month is from goddess Juno?":"Какой месяц от богини Юноны?",
+    "Which month is from goddess Maia?":"Какой месяц от богини Майи?",
+    "Abbreviation of Monday?":"Сокращение понедельника?",
+    "Abbreviation of Tuesday?":"Сокращение вторника?",
+    "Abbreviation of Wednesday?":"Сокращение среды?",
+    "Abbreviation of Thursday?":"Сокращение четверга?",
+    "Abbreviation of Friday?":"Сокращение пятницы?",
+    "Abbreviation of Saturday?":"Сокращение субботы?",
+    "Abbreviation of Sunday?":"Сокращение воскресенья?",
+    "Abbreviation of January?":"Сокращение января?",
+    "Abbreviation of February?":"Сокращение февраля?",
+    "Abbreviation of March?":"Сокращение марта?",
+    "Abbreviation of April?":"Сокращение апреля?",
+    "Abbreviation of August?":"Сокращение августа?",
+    "Which year is leap?":"Какой год високосный?",
+    "A leap year rule is:":"Правило високосного года:",
+    "Which century years are leap?":"Какие столетние годы високосные?",
+    "How many days in a leap year?":"Сколько дней в високосном году?",
+    "Choose the correct leap-year sequence:":"Выберите верную последовательность високосных лет:",
+    "If today is Monday, in 10 days it will be:":"Если сегодня понедельник, через 10 дней будет:",
+    "7 weeks equal:":"7 недель — это:",
+    "A week and 3 days equal:":"Неделя и 3 дня — это:",
+    "If it's March, 2 months later is:":"Если сейчас март, через 2 месяца будет:",
+    "If it's November, 3 months earlier is:":"Если сейчас ноябрь, за 3 месяца до — это:",
+    "Which date is valid?":"Какая дата корректна?",
+    "How many days are in February in a leap year?":"Сколько дней в феврале в високосный год?",
+    "Your school starts on Monday and ends on Friday. How many school days per week?":"Школа с понедельника по пятницу. Сколько учебных дней в неделе?",
+    "You plan a 3-month project starting in April. It ends in:":"Проект на 3 месяца начинается в апреле. Он закончится в:",
+    "You rest two days: Saturday and Sunday. These are:":"Вы отдыхаете в субботу и воскресенье. Это:",
+    "A year has 12 months. The 12th is:":"В году 12 месяцев. Двенадцатый — это:"
+  },
+  kk: {
+    "Weekdays basics":"Апта күндерінің негіздері",
+    "Months basics":"Айлардың негіздері",
+    "Seasons (Northern Hemisphere)":"Жыл мезгілдері (Солт. жарты шар)",
+    "Day name origins":"Күн атауларының шығу тегі",
+    "Month name origins I":"Ай атауларының шығу тегі I",
+    "Month name origins II":"Ай атауларының шығу тегі II",
+    "Abbreviations":"Қысқартулар",
+    "Leap years":"Кібісе жылдар",
+    "Date math":"Күндер арифметикасы",
+    "Applied knowledge":"Тәжірибе",
+    "Back to Monday":"Қайтадан дүйсенбі",
+    "What is the first day of the ISO week?":"ISO аптасының бірінші күні қайсы?",
+    "What day comes after Monday?":"Дүйсенбіден кейін қай күн?",
+    "Which two are weekend days?":"Қай екі күн демалыс?",
+    "How many days are in a week?":"Аптада неше күн бар?",
+    "What day comes before Friday?":"Жұмадан бұрын қай күн?",
+    "What day is between Tuesday and Thursday?":"Сейсенбі мен бейсенбі арасында қай күн?",
+    "Which day starts with 'W'?":"'W' әрпінен қай күн басталады?",
+    "What comes after Sunday?":"Жексенбіден кейін не келеді?",
+    "What is the first month of the year?":"Жылдың бірінші айы қайсы?",
+    "What comes after February?":"Ақпаннан кейін қай ай?",
+    "Which month has 28 or 29 days?":"Қай айда 28 немесе 29 күн?",
+    "How many months are in a year?":"Жылда неше ай бар?",
+    "Which month comes before June?":"Маусымнан бұрын қай ай?",
+    "Which month is the 9th?":"Тоғызыншы ай қайсы?",
+    "Which months end with 'ber'?":"'ber' жалғауымен аяқталатын айлар?",
+    "Which month has 30 days?":"Қай айда 30 күн?",
+    "Spring months are:":"Көктем айлары:",
+    "Summer months are:":"Жаз айлары:",
+    "Autumn months are:":"Күз айлары:",
+    "Winter months are:":"Қыс айлары:",
+    "Wednesday is named after:":"Сәрсенбі кімнің атымен аталған?",
+    "Thursday is named after:":"Бейсенбі кімнің атымен аталған?",
+    "Tuesday is named after:":"Сейсенбі кімнің атымен аталған?",
+    "Friday is named after:":"Жұма кімнің атымен аталған?",
+    "Saturday is named after:":"Сенбі кімнің атымен аталған?",
+    "Sunday is named after:":"Жексенбі кімнің атымен аталған?",
+    "Monday is named after:":"Дүйсенбі кімнің атымен аталған?",
+    "January is named after:":"Қаңтар кімнің атымен аталған?",
+    "February relates to:":"Ақпан нені білдіреді:",
+    "March is named after:":"Наурыз кімнің атымен аталған?",
+    "April likely comes from:":"Сәуірдің шығу тегі:",
+    "May is named after:":"Мамыр кімнің атымен аталған?",
+    "June is named after:":"Маусым кімнің атымен аталған?",
+    "July is named after:":"Шілде кімнің атымен аталған?",
+    "August is named after:":"Тамыз кімнің атымен аталған?",
+    "October was originally which number (Roman)?":"Қазан бастапқыда қай сан болды (рим)?",
+    "November was originally which number?":"Қараша бастапқыда қай сан?",
+    "December was originally which number?":"Желтоқсан бастапқыда қай сан?",
+    "September was originally which number?":"Қыркүйек бастапқыда қай сан?",
+    "Which is NOT named after a person?":"Қай ай адамның атымен аталмаған?",
+    "Which pair are emperors?":"Қай жұп императорлар?",
+    "Which month is from goddess Juno?":"Қай ай Юнона құдайынан?",
+    "Which month is from goddess Maia?":"Қай ай Майя құдайынан?",
+    "Abbreviation of Monday?":"Дүйсенбінің қысқартуы?",
+    "Abbreviation of Tuesday?":"Сейсенбінің қысқартуы?",
+    "Abbreviation of Wednesday?":"Сәрсенбінің қысқартуы?",
+    "Abbreviation of Thursday?":"Бейсенбінің қысқартуы?",
+    "Abbreviation of Friday?":"Жұманың қысқартуы?",
+    "Abbreviation of Saturday?":"Сенбінің қысқартуы?",
+    "Abbreviation of Sunday?":"Жексенбінің қысқартуы?",
+    "Abbreviation of January?":"Қаңтардың қысқартуы?",
+    "Abbreviation of February?":"Ақпанның қысқартуы?",
+    "Abbreviation of March?":"Наурыздың қысқартуы?",
+    "Abbreviation of April?":"Сәуірдің қысқартуы?",
+    "Abbreviation of August?":"Тамыздың қысқартуы?",
+    "Which year is leap?":"Қай жыл кібісе?",
+    "A leap year rule is:":"Кібісе жыл ережесі:",
+    "Which century years are leap?":"Қай ғасырлық жылдар кібісе?",
+    "How many days in a leap year?":"Кібісе жылы неше күн?",
+    "Choose the correct leap-year sequence:":"Кібісе жылдардың дұрыс тізбегін таңдаңыз:",
+    "If today is Monday, in 10 days it will be:":"Бүгін дүйсенбі болса, 10 күннен кейін:",
+    "7 weeks equal:":"7 апта — бұл:",
+    "A week and 3 days equal:":"1 апта және 3 күн — бұл:",
+    "If it's March, 2 months later is:":"Егер наурыз болса, 2 айдан кейін:",
+    "If it's November, 3 months earlier is:":"Егер қараша болса, 3 ай бұрын:",
+    "Which date is valid?":"Қай дата дұрыс?",
+    "How many days are in February in a leap year?":"Кібісе жылы ақпанда неше күн?",
+    "Your school starts on Monday and ends on Friday. How many school days per week?":"Мектеп дүйсенбіден жұмаға дейін. Аптасына неше оқу күні?",
+    "You plan a 3-month project starting in April. It ends in:":"Жоба сәуірде басталады, 3 айдан соң аяқталады:",
+    "You rest two days: Saturday and Sunday. These are:":"Сенбі және жексенбі — бұл:",
+    "A year has 12 months. The 12th is:":"Жылда 12 ай. Он екінші ай:"
+  }
+};
+
+function trQ(s){ const m=Q_TR[S.lang]&&Q_TR[S.lang][s]; return m||s; }
+function trChoice(s){
+  // translate month/day names and some fixed combos
+  const idxW = WEEK_L10N['en'].indexOf(s);
+  if(idxW>=0) return L_WEEK()[idxW];
+  const idxM = MONTHS_L10N['en'].indexOf(s);
+  if(idxM>=0) return L_MONTHS()[idxM];
+  if(s==="Saturday & Sunday"){
+    return S.lang==="ru"?"Суббота и воскресенье": S.lang==="kk"?"Сенбі және жексенбі":"Saturday & Sunday";
+  }
+  if(s==="Back to Monday"){
+    return trQ("Back to Monday");
+  }
+  return s;
+}
+const WEEK = ["Monday","Tuesday","Wednesday","Thursday","Friday","Saturday","Sunday"];
+const MONTHS = ["January","February","March","April","May","June","July","August","September","October","November","December"];
+
+const LEVELS = [
+  {title:"Weekdays basics", questions:[
+    {q:"What is the first day of the ISO week?", choices:[...WEEK], answer:0},
+    {q:"What day comes after Monday?", choices:[...WEEK], answer:1},
+    {q:"Which two are weekend days?", choices:["Saturday & Sunday","Monday & Sunday","Friday & Saturday","Thursday & Friday"], answer:0},
+    {q:"How many days are in a week?", choices:["5","6","7","8"], answer:2},
+    {q:"What day comes before Friday?", choices:[...WEEK], answer:3},
+    {q:"What day is between Tuesday and Thursday?", choices:[...WEEK], answer:2},
+    {q:"Which day starts with 'W'?", choices:["Monday","Wednesday","Thursday","Sunday"], answer:1},
+    {q:"What comes after Sunday?", choices:[...WEEK,"Back to Monday"], answer:7}
+  ]},
+  {title:"Months basics", questions:[
+    {q:"What is the first month of the year?", choices:[...MONTHS], answer:0},
+    {q:"What comes after February?", choices:[...MONTHS], answer:2},
+    {q:"Which month has 28 or 29 days?", choices:["January","February","March","April"], answer:1},
+    {q:"How many months are in a year?", choices:["10","11","12","13"], answer:2},
+    {q:"What month is between June and August?", choices:[...MONTHS], answer:6},
+    {q:"Which is the last month?", choices:[...MONTHS], answer:11},
+    {q:"Which month begins summer (North)?", choices:["March","June","September","December"], answer:1},
+    {q:"Which month ends the year?", choices:["October","November","December","January"], answer:2}
+  ]},
+  {title:"Abbreviations", questions:[
+    {q:"Abbreviation of Wednesday?", choices:["Mon","Wed","Wen","Wes"], answer:1},
+    {q:"Abbreviation of September?", choices:["Sep","Sept.","Set","Sp"], answer:0},
+    {q:"Abbreviation of Thursday?", choices:["Thu","Thur","Thr","Thus"], answer:0},
+    {q:"Abbreviation of August?", choices:["Aug","Ag","Au","As"], answer:0},
+    {q:"Abbreviation of January?", choices:["Jn","Ja","Jan","Jny"], answer:2},
+    {q:"Abbreviation of Tuesday?", choices:["Tu","Tue","Tus","T"], answer:1},
+    {q:"Abbreviation of November?", choices:["Nv","Nov","Nb","Nm"], answer:1},
+    {q:"Abbreviation of Saturday?", choices:["Sat","Sa","St","Sut"], answer:0}
+  ]},
+  {title:"Orders and sequences", questions:[
+    {q:"Which month is the 10th?", choices:[...MONTHS], answer:9},
+    {q:"What is the 3rd day of the week (ISO)?", choices:[...WEEK], answer:2},
+    {q:"Which month comes before May?", choices:[...MONTHS], answer:3},
+    {q:"What is the 7th month?", choices:[...MONTHS], answer:6},
+    {q:"Which comes 2 days after Friday?", choices:[...WEEK], answer:1},
+    {q:"Which month comes after October?", choices:[...MONTHS], answer:10},
+    {q:"Which day comes before Tuesday?", choices:[...WEEK], answer:0},
+    {q:"Which month is the 4th?", choices:[...MONTHS], answer:3}
+  ]},
+  {title:"Seasons (Northern Hemisphere)", questions:[
+    {q:"Which months are in summer?", choices:["Dec-Feb","Mar-May","Jun-Aug","Sep-Nov"], answer:2},
+    {q:"Which season contains March?", choices:["Winter","Spring","Summer","Autumn"], answer:1},
+    {q:"Which months are in winter?", choices:["Dec-Feb","Mar-May","Jun-Aug","Sep-Nov"], answer:0},
+    {q:"Which season has September?", choices:["Winter","Spring","Summer","Autumn"], answer:3},
+    {q:"Which season has June?", choices:["Winter","Spring","Summer","Autumn"], answer:2},
+    {q:"Which months are in spring?", choices:["Dec-Feb","Mar-May","Jun-Aug","Sep-Nov"], answer:1},
+    {q:"Which season contains November?", choices:["Winter","Spring","Summer","Autumn"], answer:3},
+    {q:"Which months are in autumn?", choices:["Dec-Feb","Mar-May","Jun-Aug","Sep-Nov"], answer:3}
+  ]},
+  {title:"Day name origins", questions:[
+    {q:"Thursday is named after:", choices:["Moon","Tiw","Thor","Frigg"], answer:2},
+    {q:"Wednesday is named after:", choices:["Woden/Odin","Saturn","Sun","Mars"], answer:0},
+    {q:"Friday is named after:", choices:["Frigg","Thor","Sun","Tiw"], answer:0},
+    {q:"Tuesday is named after:", choices:["Tiw","Sun","Moon","Juno"], answer:0},
+    {q:"Saturday is named after:", choices:["Saturn","Sun","Maia","Janus"], answer:0},
+    {q:"Monday is named after:", choices:["Moon","Mars","Mercury","Maia"], answer:0},
+    {q:"Sunday is named after:", choices:["Sun","Saturn","Juno","Janus"], answer:0},
+    {q:"Which day relates to Thor?", choices:["Thursday","Tuesday","Friday","Wednesday"], answer:0}
+  ]},
+  {title:"Month name origins I", questions:[
+    {q:"January is named after:", choices:["Janus","Juno","Julius Caesar","Augustus"], answer:0},
+    {q:"March is named after:", choices:["Mars","Maia","Mercury","May"], answer:0},
+    {q:"June is named after:", choices:["Juno","Janus","Julius Caesar","Augustus"], answer:0},
+    {q:"July is named after:", choices:["Juno","Julius Caesar","Janus","Jupiter"], answer:1},
+    {q:"August is named after:", choices:["Augustus","Aurora","Aquila","April"], answer:0},
+    {q:"May is named after:", choices:["Maia","Mars","Mercury","Maye"], answer:0},
+    {q:"April likely comes from:", choices:["to open","to fight","to count","to burn"], answer:0},
+    {q:"February relates to:", choices:["purification festival","farming","sea voyages","snow"], answer:0}
+  ]},
+  {title:"Month name origins II", questions:[
+    {q:"October was originally which number (Roman)?", choices:["8","9","10","11"], answer:0},
+    {q:"November was originally which number?", choices:["8","9","10","11"], answer:3},
+    {q:"December was originally which number?", choices:["10","11","12","7"], answer:1},
+    {q:"September was originally which number?", choices:["7","8","9","10"], answer:0},
+    {q:"Which is NOT named after a person?", choices:["July","August","June","April"], answer:3},
+    {q:"Which pair are emperors?", choices:["July & August","June & July","March & May","January & February"], answer:0},
+    {q:"Which month is from goddess Juno?", choices:["June","July","January","May"], answer:0},
+    {q:"Which month is from goddess Maia?", choices:["May","March","April","June"], answer:0}
+  ]},
+  {title:"Leap years & rules", questions:[
+    {q:"Leap year adds a day to:", choices:["January","February","March","April"], answer:1},
+    {q:"Rule of thumb: leap year every:", choices:["2 years","3 years","4 years","5 years"], answer:2},
+    {q:"Century years are leap only if divisible by:", choices:["100","200","300","400"], answer:3},
+    {q:"Which is a leap year?", choices:["1900","2000","2100","2200"], answer:1},
+    {q:"How many days in a non-leap year?", choices:["364","365","366","367"], answer:1},
+    {q:"How many days in February on leap year?", choices:["28","29","30","27"], answer:1},
+    {q:"Is 2100 a leap year?", choices:["Yes","No"], answer:1},
+    {q:"How many months have 31 days?", choices:["4","5","6","7"], answer:3}
+  ]},
+  {title:"Applied knowledge", questions:[
+    {q:"If today is Friday, what day in 3 days?", choices:[...WEEK], answer:0}, // Monday
+    {q:"If it's March now, which month in two months?", choices:[...MONTHS], answer:4}, // May
+    {q:"Which pair names the weekend?", choices:["Thu & Fri","Fri & Sat","Sat & Sun","Sun & Mon"], answer:2},
+    {q:"A week and 3 days equal:", choices:["10 days","9 days","8 days","7 days"], answer:0},
+    {q:"What is the last month of the year?", choices:[...MONTHS], answer:11},
+    {q:"What is the second day of the ISO week?", choices:[...WEEK], answer:1},
+    {q:"Which month follows June?", choices:[...MONTHS], answer:6},
+    {q:"If today is Sunday, what day was 2 days ago?", choices:[...WEEK], answer:4} // Friday
+  ]}
+];
+
+// ================== ENGINE ==================
+const S = {
+  lang: localStorage.getItem('lang') || 'ru',
+  level: +(localStorage.getItem('level') || 1),
+  score: +(localStorage.getItem('score') || 0),
+  lives: +(localStorage.getItem('lives') || 3),
+  unlocked: JSON.parse(localStorage.getItem('unlocked') || '[]'),
+  timer: 25, // seconds per question
+  timerId: null,
+  qIndex: 0,
+  allowClick: true
+};
+
+// Migrate old numeric 'unlocked' to card ids
+try{
+  if(Array.isArray(S.unlocked) && S.unlocked.length && typeof S.unlocked[0] === 'number'){
+    const ids = CARD_LIST.slice(0, S.unlocked.length).map(c=>c.id);
+    S.unlocked = ids;
+    localStorage.setItem('unlocked', JSON.stringify(S.unlocked));
+  }
+}catch(e){} 
+
+// WebAudio beeps
+// ===== Added: Background music starter (starts on first user gesture) =====
+let __bgm_started = false;
+let __bgm_audio = null;
+function __startBGM(){
+  if(__bgm_started) return;
+  try{
+    __bgm_audio = __bgm_audio || new Audio('assets/bgm.mp3');
+    __bgm_audio.loop = true;
+    __bgm_audio.volume = 0.35;
+    const p = __bgm_audio.play();
+    if(p && p.catch) p.catch(()=>{});
+    __bgm_started = true;
+    ['click','touchstart','keydown'].forEach(ev=>window.removeEventListener(ev, __startBGM));
+  }catch(e){ console.warn('BGM start failed', e); }
+}
+['click','touchstart','keydown'].forEach(ev=>window.addEventListener(ev, __startBGM, {passive:true}));
+// ===== Added: pleasant unlock sound =====
+function unlockSound(){
+  try{
+    const ctx = new (window.AudioContext || window.webkitAudioContext)();
+    const freqs = [523.25, 659.25, 783.99]; // C major triad
+    const now = ctx.currentTime;
+    freqs.forEach((f,i)=>{
+      const o = ctx.createOscillator();
+      const g = ctx.createGain();
+      o.type='sine'; o.frequency.value = f;
+      g.gain.setValueAtTime(0.0001, now);
+      g.gain.exponentialRampToValueAtTime(0.18, now+0.02 + i*0.02);
+      g.gain.exponentialRampToValueAtTime(0.0001, now+0.45 + i*0.02);
+      o.connect(g); g.connect(ctx.destination);
+      o.start(now + i*0.02);
+      o.stop(now + 0.55 + i*0.02);
+    });
+  }catch(e){ /* ignore */ }
+}
+// ===== Added: deterministic unlock mapping per level =====
+const LEVEL_TO_CARDS = {
+  1: ['m01','w01'],
+  2: ['m02','w02'],
+  3: ['m03','w03'],
+  4: ['m04','w04'],
+  5: ['m05','w05'],
+  6: ['m06','w06'],
+  7: ['m07','w07'],
+  8: ['m08','m09'],
+  9: ['m10','m11'],
+ 10: ['m12']
+};
+function unlockForLevel(lvl){
+  const arr = LEVEL_TO_CARDS[lvl] || [];
+  let added = false;
+  for(const id of arr){
+    if(!S.unlocked.includes(id)){
+      S.unlocked.push(id);
+      added = true;
+    }
+  }
+  if(added){
+    save();
+    renderBook && renderBook();
+    try{ unlockSound(); }catch(e){}
+  }
+}
+
+let ctx;
+function beep(freq=700, dur=0.08){
+  try{
+    ctx = ctx || new (window.AudioContext || window.webkitAudioContext)();
+    const o = ctx.createOscillator();
+    const g = ctx.createGain();
+    o.frequency.value = freq;
+    o.type = 'sine';
+    g.gain.value = 0.12;
+    o.connect(g); g.connect(ctx.destination);
+    o.start();
+    setTimeout(()=>{o.stop()}, dur*1000);
+  }catch(e){}
+}
+function chime(){ beep(880,0.1); setTimeout(()=>beep(660,0.1),120); setTimeout(()=>beep(990,0.12),260); }
+function buzz(){ beep(220,0.25); }
+
+// DOM refs
+const viewHome = document.getElementById('viewHome');
+const viewGame = document.getElementById('viewGame');
+const viewInfo = document.getElementById('viewInfo');
+const viewBook = document.getElementById('viewBook');
+const viewChat = document.getElementById('viewChat');
+
+const btnStart = document.getElementById('btnStart');
+const btnContinue = document.getElementById('btnContinue');
+const navGame = document.getElementById('navGame');
+const navInfo = document.getElementById('navInfo');
+const navBook = document.getElementById('navBook');
+const navChat = document.getElementById('navChat');
+const brand = document.getElementById('brand');
+const langSel = document.getElementById('langSel');
+
+const hudLevel = document.getElementById('hudLevel');
+const hudLives = document.getElementById('hudLives');
+const hudTimer = document.getElementById('hudTimer');
+const hudScore = document.getElementById('hudScore');
+const qTitle = document.getElementById('qTitle');
+const choices = document.getElementById('choices');
+const btnNext = document.getElementById('btnNext');
+const btnRetry = document.getElementById('btnRetry');
+const bar = document.getElementById('bar');
+
+const goalsText = document.getElementById('goalsText');
+const badgeScore = document.getElementById('badgeScore');
+const badgeLevel = document.getElementById('badgeLevel');
+const badgeLives = document.getElementById('badgeLives');
+
+const goalsTitle = document.getElementById('goalsTitle');
+const goalsText2 = document.getElementById('goalsText2');
+const originDaysTitle = document.getElementById('originDaysTitle');
+const originDaysText = document.getElementById('originDaysText');
+const originMonthsTitle = document.getElementById('originMonthsTitle');
+const originMonthsText = document.getElementById('originMonthsText');
+const factsTitle = document.getElementById('factsTitle');
+const factsText = document.getElementById('factsText');
+const authorTitle = document.getElementById('authorTitle');
+const authorText = document.getElementById('authorText');
+
+const bookHint = document.getElementById('bookHint');
+const bookGrid = document.getElementById('bookGrid');
+
+const chatLog = document.getElementById('chatLog');
+const chatInput = document.getElementById('chatInput');
+const chatSend = document.getElementById('chatSend');
+
+function T(){ return I18N[S.lang]; }
+
+function setLangTexts(){
+  const t = T();
+  document.title = t.title + " — v3";
+  brand.textContent = t.title;
+  document.getElementById('title').textContent = t.title;
+  goalsText.textContent = t.goals_text;
+  document.getElementById('langLabel').textContent = t.select_lang;
+
+  btnStart.textContent = t.start;
+  btnContinue.textContent = t.continue;
+  navGame.textContent = t.menu_game;
+  navInfo.textContent = t.menu_info;
+  navBook.textContent = t.menu_book;
+  navChat.textContent = t.menu_chat;
+  btnNext.textContent = t.next;
+  btnRetry.textContent = t.retry;
+
+  goalsTitle.textContent = t.goals_title;
+  goalsText2.textContent = t.goals_text;
+  originDaysTitle.textContent = t.origin_days_title;
+  originDaysText.innerHTML = t.origin_days_text;
+  originMonthsTitle.textContent = t.origin_months_title;
+  originMonthsText.innerHTML = t.origin_months_text;
+  factsTitle.textContent = t.facts_title;
+  factsText.textContent = t.facts_text;
+  authorTitle.textContent = t.author_title;
+  authorText.textContent = t.author_text;
+  bookHint.textContent = t.book_hint;
+  chatInput.placeholder = t.chat_placeholder;
+
+  updateHUD();
+}
+
+function show(view){
+  for (let v of [viewHome, viewGame, viewInfo, viewBook, viewChat]) v.style.display='none';
+  view.style.display='block';
+  updateHUD();
+  if(view===viewBook){ renderBook(); }
+}
+
+function updateHUD(){
+  const t = T();
+  hudLevel.textContent = `${t.level}: ${S.level}`;
+  hudLives.textContent = `${t.lives}: ${S.lives}`;
+  hudTimer.textContent = `${t.timer}: ${S.timer}s`;
+  hudScore.textContent = `${t.score}: ${S.score}`;
+  badgeScore.textContent = `${t.score}: ${S.score}`;
+  badgeLevel.textContent = `${t.level}: ${S.level}`;
+  badgeLives.textContent = `${t.lives}: ${S.lives}`;
+}
+
+function save(){
+  localStorage.setItem('lang', S.lang);
+  localStorage.setItem('level', S.level);
+  localStorage.setItem('score', S.score);
+  localStorage.setItem('lives', S.lives);
+  localStorage.setItem('unlocked', JSON.stringify(S.unlocked));
+}
+
+function startGame(reset=false){
+  if(reset){ S.level = 1; S.score = 0; S.unlocked = []; }
+  S.lives = 3;
+  S.qIndex = 0;
+  save();
+  loadLevel();
+  show(viewGame);
+}
+
+function loadLevel(){
+  S.qIndex = 0;
+  S.lives = 3;
+  S.timer = 25;
+  updateHUD();
+  renderQuestion();
+  bar.style.width = `0%`;
+}
+
+function renderQuestion(){
+  const t = T();
+  const L = LEVELS[S.level-1];
+  const q = L.questions[S.qIndex];
+  qTitle.textContent = `${t.question} ${S.qIndex+1}/${L.questions.length}: ${q.q}`;
+  choices.innerHTML = '';
+  S.allowClick = true;
+  q.choices.forEach((c, idx)=>{
+    const b = document.createElement('button');
+    b.className = 'choice';
+    b.textContent = c;
+    b.onclick = ()=>{
+      if(!S.allowClick) return;
+      S.allowClick = false;
+      if(idx === q.answer){
+        b.classList.add('correct'); beep(900,0.12);
+        S.score += 10;
+      }else{
+        b.classList.add('wrong'); buzz();
+        S.lives -= 1;
+        updateHUD();
+        if(S.lives<=0){ gameOver(); return; }
+      }
+      setTimeout(nextStep, 400);
+    };
+    choices.appendChild(b);
+  });
+
+  clearInterval(S.timerId);
+  S.timer = 25;
+  hudTimer.textContent = `${t.timer}: ${S.timer}s`;
+  S.timerId = setInterval(()=>{
+    S.timer -= 1;
+    hudTimer.textContent = `${t.timer}: ${S.timer}s`;
+    if(S.timer<=0){
+      clearInterval(S.timerId);
+      timeUp();
+    }
+  }, 1000);
+  save();
+}
+
+function nextStep(){
+  const L = LEVELS[S.level-1];
+  S.qIndex += 1;
+  const pct = Math.floor((S.qIndex)/L.questions.length*100);
+  bar.style.width = pct + '%';
+  if(S.qIndex >= L.questions.length){
+    levelWin();
+  }else{
+    renderQuestion();
+  }
+}
+
+function timeUp(){
+  const t = T();
+  buzz();
+  S.lives -= 1;
+  updateHUD();
+  if(S.lives<=0){ gameOver(); return; }
+  alert(t.time_up);
+  renderQuestion();
+}
+
+function levelWin(){
+  const t = T();
+  chime();
+  // If finishing the last level, grant any missing cards and show the book
+  if(S.level >= 10){
+    grantAllCards();
+    alert(t.you_win_level);
+    save();
+    renderBook();
+    show(viewBook);
+    return;
+  }
+  alert(t.you_win_level);
+  // unlock one random missing card on level win
+  unlockForLevel(S.level);
+  // proceed
+  S.level = Math.min(10, S.level + 1);
+  save();
+  loadLevel();
+}
+
+function gameOver(){
+  const t = T();
+  // Ensure all cards by the game's end
+  grantAllCards();
+  alert(t.you_lose);
+  S.level = 1;
+  S.lives = 3;
+  save();
+  show(viewBook);
+  renderBook();
+}
+
+function renderBook(){
+  const t = T();
+  bookGrid.innerHTML='';
+  const icons = ["🗓️","📆","🌞","🌙","⭐","⚡","❄️","🍃","🌸","☀️","🍂","🎆","🎄"];
+  // Build 19 cards: localized
+  CARD_LIST.forEach((c,i)=>{
+    const it = document.createElement('div');
+    it.className='item';
+    const tag = document.createElement('div');
+    tag.className='tag';
+    const unlocked = S.unlocked.includes(c.id);
+    if(!unlocked){ tag.textContent = t.locked; }
+    it.style.background = `linear-gradient(135deg, hsl(${(i*32)%360},90%,75%), hsl(${(i*32+60)%360},90%,70%))`;
+    it.innerHTML = `<div style="text-align:center">
+      <div style="font-size:44px;line-height:1.1">${c.emoji}</div>
+      <div style="font-weight:800;margin-top:6px">${cardTitle(c)}</div>
+      <div style="font-size:12px;opacity:.85;margin-top:4px">${cardDesc(c)}</div>
+    </div>`;
+    it.appendChild(tag);
+    bookGrid.appendChild(it);
+  });
+}
+
+
+function missingCards(){
+  return CARD_LIST.map(c=>c.id).filter(id=>!S.unlocked.includes(id));
+}
+function unlockRandomCard(){
+  const miss = missingCards();
+  if(miss.length===0) return;
+  const id = miss[Math.floor(Math.random()*miss.length)];
+  S.unlocked.push(id);
+  save();
+}
+function grantAllCards(){
+  S.unlocked = CARD_LIST.map(c=>c.id);
+  save();
+}
+
+// Simple offline chatbot (keywords in ru/kk/en)
+function botAnswer(raw){
+  const q = raw.toLowerCase();
+  const t = T();
+  if(/help|помог|көмек/.test(q)) return S.lang==='ru'?"Открой игру: 10 уровней с таймером и жизнями. В «Книге» — карточки.": S.lang==='kk'?"Ойынды ашыңыз: 10 деңгей, таймер мен өмірлер. «Кітапта» — карточкалар.":"Open Game to play 10 levels with timers and lives. See Book for unlocked cards.";
+  if(/who|автор|кім/.test(q)) return t.author_text;
+  if(/leap|високос|кібісе/.test(q)) return t.facts_text;
+  if(/days|week|day|день|апта|күн/.test(q)) return t.origin_days_text.replace(/<[^>]+>/g,'');
+  if(/month|месяц|ай/.test(q)) return t.origin_months_text.replace(/<[^>]+>/g,'');
+  return S.lang==='ru'?"Спроси про дни недели, месяцы, високосные годы, цели или уровни.": S.lang==='kk'?"Апта күндері, айлар, кібісе жыл, мақсат немесе деңгейлер туралы сұра.":"Try asking about weekdays, months, leap years, goals, or levels.";
+}
+
+function addChatMsg(type, text){
+  const d = document.createElement('div');
+  d.className = 'msg ' + type;
+  d.textContent = text;
+  chatLog.appendChild(d);
+  chatLog.scrollTop = chatLog.scrollHeight;
+}
+
+// Events
+btnStart.onclick = ()=> startGame(true);
+btnContinue.onclick = ()=> { show(viewGame); loadLevel(); };
+navGame.onclick = ()=> show(viewGame);
+navInfo.onclick = ()=> show(viewInfo);
+navBook.onclick = ()=> show(viewBook);
+navChat.onclick = ()=> show(viewChat);
+btnNext.onclick = ()=> nextStep();
+btnRetry.onclick = ()=> loadLevel();
+langSel.onchange = ()=>{ S.lang = langSel.value; setLangTexts(); save(); renderBook(); };
+chatSend.onclick = ()=>{
+  const v = chatInput.value.trim();
+  if(!v) return;
+  addChatMsg('user', v);
+  const a = botAnswer(v);
+  setTimeout(()=> addChatMsg('bot', a), 120);
+  chatInput.value='';
+};
+window.addEventListener('keydown', e=>{
+  if(e.key==='Enter' && document.activeElement===chatInput) chatSend.click();
+});
+
+// Init
+(function init(){
+  langSel.value = S.lang;
+  setLangTexts();
+  save();
+  renderBook();
+})();
+</script>
+</body>
+</html>
